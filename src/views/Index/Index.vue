@@ -22,7 +22,7 @@
         <h2>附近商家</h2>
         <span class="line"></span>
       </div>
-      <nearby-shops :scrollWrapper="scrollWrapper" v-if="locationReady"></nearby-shops>
+      <nearby-shops :scrollWrapper="scrollWrapper"></nearby-shops>
     </div>
     <!--主页底部-->
     <v-bottom></v-bottom>
