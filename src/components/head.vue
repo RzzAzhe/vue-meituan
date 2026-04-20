@@ -55,6 +55,7 @@
     text-align: center;
     @include px2rem(line-height, 80);
     padding: 0 0.2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     .go-back, .more {
       position: absolute;
       i {
@@ -66,7 +67,7 @@
     }
     .title {
       flex: 1;
-      font-size: 0.5rem;
+      font-size: 0.45rem;
       font-weight: bold;
       text-align: center;
     }

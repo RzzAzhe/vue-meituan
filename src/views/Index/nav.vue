@@ -107,8 +107,14 @@
   @import "../../style/mixin";
 
   nav {
-    padding-top: 0.3rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.1rem;
     @include px2rem(height, 370);
+    background: #fff;
+    margin: 0 0.1rem;
+    border-radius: 0.15rem;
+    position: relative;
+    z-index: 1;
     .lists {
       height: 100%;
     }
@@ -116,16 +122,17 @@
       width: 25%;
       text-align: center;
       @include px2rem(height, 140);
-      margin: 0.2rem 0;
+      margin: 0.1rem 0;
       display: inline-flex;
       flex-direction: column;
       .category-img {
         margin: 0 auto;
-        @include px2rem(width, 100);
-        @include px2rem(height, 95);
+        @include px2rem(width, 90);
+        @include px2rem(height, 85);
         img {
           width: 100%;
           height: 100%;
+          border-radius: 0.1rem;
         }
       }
     }
@@ -144,13 +151,14 @@
       img {
         width: 70%;
         height: 70%;
-        margin-bottom: 0.3rem;
+        margin-bottom: 0.2rem;
       }
     }
     .category-name {
       display: inline-block;
-      margin: 0.2rem 0;
-      font-size: 0.3rem;
+      margin: 0.15rem 0;
+      font-size: 0.28rem;
+      color: #333;
     }
   }
 

@@ -3,12 +3,39 @@
   <div class="nearby-shops">
     <nav ref="nav">
       <ul>
-        <li>综合排序 <i class="iconfont icon-sort">&#xe601;</i></li>
-        <li>销量最高</li>
-        <li>距离最近</li>
-        <li>筛选</li>
+        <li @click="sortBy('default')" :class="{active: currentSort === 'default'}">综合排序 <i class="iconfont icon-sort">&#xe601;</i></li>
+        <li @click="sortBy('sales')" :class="{active: currentSort === 'sales'}">销量最高</li>
+        <li @click="sortBy('distance')" :class="{active: currentSort === 'distance'}">距离最近</li>
+        <li @click="toggleFilter" :class="{active: currentSort === 'filter'}">筛选</li>
       </ul>
     </nav>
+    <div class="filter-panel" v-show="showFilterPanel">
+      <div class="filter-header">
+        <span>筛选条件</span>
+        <span class="close-filter" @click="toggleFilter">×</span>
+      </div>
+      <div class="filter-options">
+        <div class="filter-group">
+          <h4>优惠活动</h4>
+          <div class="options">
+            <span @click="toggleFilterOption('discount')" :class="{selected: filterOptions.discount}">首单立减</span>
+            <span @click="toggleFilterOption('full')" :class="{selected: filterOptions.full}">满减优惠</span>
+            <span @click="toggleFilterOption('delivery')" :class="{selected: filterOptions.delivery}">免费配送</span>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>配送方式</h4>
+          <div class="options">
+            <span @click="toggleFilterOption('fast')" :class="{selected: filterOptions.fast}">超时赔付</span>
+            <span @click="toggleFilterOption('shop')" :class="{selected: filterOptions.shop}">商家配送</span>
+          </div>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button class="reset-btn" @click="resetFilter">重置</button>
+        <button class="confirm-btn" @click="confirmFilter">确定</button>
+      </div>
+    </div>
     <!--商家列表-->
     <article>
       <router-link
@@ -68,13 +95,23 @@
     data() {
       return {
         shopLists: [],         //商家列表
+        originalShopLists: [], //原始商家列表（用于排序和筛选）
         showSort: false,      //显示选择排序列表
         BScrollEvent: null,   //better-scroll实例
         loading: false,       //加载更多
         page: 1,               //当前餐馆列表加载到第几页
         limit: 4,              //每次拉去的餐馆数量
         noMore: false,        //没有更多数据了
-        preventRepeat: false   //避免重复请求
+        preventRepeat: false,   //避免重复请求
+        currentSort: 'default', //当前排序方式
+        showFilterPanel: false,  //显示筛选面板
+        filterOptions: {        //筛选选项
+          discount: false,
+          full: false,
+          delivery: false,
+          fast: false,
+          shop: false
+        }
       }
     },
     computed: {
@@ -126,6 +163,7 @@
         this.getRestaurants(this.page, this.limit, function (data) {
           _this.page++;
           _this.shopLists = data;
+          _this.originalShopLists = [...data];
           _this.$nextTick(() => {
             //dom渲染完成 初始化better-scroll
             _this.BScrollEvent = new BScroll(_this.scrollWrapper, {click: true, probeType: 2});
@@ -133,6 +171,93 @@
             _this.listenScroll();
           })
         })
+      },
+      sortBy(type) {
+        if (type === 'filter') {
+          this.toggleFilter();
+          return;
+        }
+        this.currentSort = type;
+        let sortedList = [...this.originalShopLists];
+        
+        switch (type) {
+          case 'sales':
+            sortedList.sort((a, b) => {
+              const salesA = this.extractSalesNum(a.month_sales_tip);
+              const salesB = this.extractSalesNum(b.month_sales_tip);
+              return salesB - salesA;
+            });
+            break;
+          case 'distance':
+            sortedList.sort((a, b) => {
+              const distA = this.extractDistance(a.distance);
+              const distB = this.extractDistance(b.distance);
+              return distA - distB;
+            });
+            break;
+          default:
+            sortedList = [...this.originalShopLists];
+        }
+        
+        this.shopLists = sortedList;
+      },
+      extractSalesNum(tip) {
+        if (!tip) return 0;
+        const match = tip.match(/(\d+)/);
+        return match ? parseInt(match[1]) : 0;
+      },
+      extractDistance(distance) {
+        if (!distance) return 9999;
+        const match = distance.match(/([\d.]+)/);
+        if (!match) return 9999;
+        const num = parseFloat(match[1]);
+        if (distance.includes('km')) {
+          return num * 1000;
+        }
+        return num;
+      },
+      toggleFilter() {
+        this.showFilterPanel = !this.showFilterPanel;
+        if (this.showFilterPanel) {
+          this.currentSort = 'filter';
+        }
+      },
+      toggleFilterOption(option) {
+        this.filterOptions[option] = !this.filterOptions[option];
+      },
+      resetFilter() {
+        this.filterOptions = {
+          discount: false,
+          full: false,
+          delivery: false,
+          fast: false,
+          shop: false
+        };
+      },
+      confirmFilter() {
+        this.showFilterPanel = false;
+        const hasFilter = Object.values(this.filterOptions).some(v => v);
+        if (hasFilter) {
+          let filtered = [...this.originalShopLists];
+          if (this.filterOptions.discount) {
+            filtered = filtered.filter(item => 
+              item.discounts2 && item.discounts2.some(d => 
+                d.info.includes('首单') || d.info.includes('立减')
+              )
+            );
+          }
+          if (this.filterOptions.full) {
+            filtered = filtered.filter(item => 
+              item.discounts2 && item.discounts2.some(d => 
+                d.info.includes('满')
+              )
+            );
+          }
+          this.shopLists = filtered;
+        } else {
+          this.shopLists = [...this.originalShopLists];
+          this.currentSort = 'default';
+        }
       }
     },
     created() {
@@ -168,6 +293,7 @@
       border-bottom: 1px solid $bottomLine;
       position: relative;
       @include px2rem(line-height, 80);
+      background: #fff;
       ul {
         display: flex;
         li {
@@ -175,6 +301,12 @@
           text-align: center;
           padding: 0 0.1rem;
           flex: 1;
+          color: #666;
+          transition: color 0.3s;
+          &.active {
+            color: $mtYellow;
+            font-weight: bold;
+          }
           .icon-sort {
             display: inline-block;
             @include px2rem(width, 20);
@@ -183,53 +315,154 @@
         }
       }
     }
+    /*筛选面板*/
+    .filter-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 2rem;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      .filter-header {
+        background: #fff;
+        padding: 0.3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid $bottomLine;
+        span:first-child {
+          font-size: 0.4rem;
+          font-weight: bold;
+        }
+        .close-filter {
+          font-size: 0.6rem;
+          color: #999;
+          cursor: pointer;
+        }
+      }
+      .filter-options {
+        background: #fff;
+        padding: 0.3rem;
+        .filter-group {
+          margin-bottom: 0.3rem;
+          h4 {
+            font-size: 0.35rem;
+            margin-bottom: 0.2rem;
+            color: #333;
+          }
+          .options {
+            display: flex;
+            flex-wrap: wrap;
+            span {
+              padding: 0.15rem 0.3rem;
+              margin-right: 0.2rem;
+              margin-bottom: 0.2rem;
+              background: #f5f5f5;
+              border-radius: 0.1rem;
+              font-size: 0.3rem;
+              color: #666;
+              &.selected {
+                background: $mtYellow;
+                color: #333;
+              }
+            }
+          }
+        }
+      }
+      .filter-actions {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        background: #fff;
+        border-top: 1px solid $bottomLine;
+        button {
+          flex: 1;
+          @include px2rem(height, 90);
+          font-size: 0.4rem;
+          border: none;
+          &.reset-btn {
+            background: #f5f5f5;
+            color: #666;
+          }
+          &.confirm-btn {
+            background: $mtYellow;
+            color: #333;
+          }
+        }
+      }
+    }
     article {
       position: relative;
+      background: #fff;
+      margin: 0 0.1rem;
+      border-radius: 0 0 0.15rem 0.15rem;
       section {
         display: flex;
-        padding: 0.3rem 0;
+        padding: 0.3rem 0.2rem;
         margin: 0 0.2rem;
-        border-bottom: 1px solid $mtGrey;
+        border-bottom: 1px solid #f0f0f0;
+        background: #fff;
+        border-radius: 0.1rem;
+        margin-bottom: 0.15rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+        &:last-child {
+          border-bottom: none;
+        }
         .img-show {
           @include px2rem(width, 170);
           @include px2rem(height, 130);
-          margin-right: 0.2rem;
-          border: 1px solid $mtGrey;
+          margin-right: 0.25rem;
+          border-radius: 0.1rem;
+          overflow: hidden;
           text-align: center;
           img {
             width: 100%;
             height: 100%;
+            object-fit: cover;
           }
         }
         .detail {
           flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
           h4 {
-            font-size: 0.45rem;
+            font-size: 0.42rem;
             font-weight: bold;
+            color: #333;
+            @include ellipsis;
           }
           .shops-message {
             display: flex;
-            margin-top: 0.3rem;
+            margin-top: 0.15rem;
             align-items: center;
             span {
               display: inline-block;
               vertical-align: bottom;
-              font-size: 0.3rem;
+              font-size: 0.28rem;
+              color: #666;
             }
             .sell-num {
               flex: 1;
+              color: #999;
             }
             .delivery-info {
               display: flex;
               align-items: center;
+              color: #999;
             }
           }
           .price-message {
-            margin: 0.2rem 0;
+            margin: 0.15rem 0;
             display: flex;
             align-items: center;
             span {
-              font-size: 0.2rem;
+              font-size: 0.26rem;
+              color: #999;
             }
           }
 
@@ -241,11 +474,11 @@
                 align-items: center;
                 .discount-left {
                   display: flex;
-                  margin: 0.1rem 0;
+                  margin: 0.05rem 0;
                   align-items: center;
                   .info {
-                    color: #777272;
-                    font-size: 0.3rem;
+                    color: #666;
+                    font-size: 0.28rem;
                     display: inline-block;
                     @include px2rem(width, 360);
                     overflow: hidden;
@@ -253,16 +486,17 @@
                     white-space: nowrap;
                   }
                   .icon {
-                    margin-right: 0.15rem;
+                    margin-right: 0.12rem;
                     display: inline-block;
-                    @include px2rem(width, 34);
-                    @include px2rem(height, 34);
+                    @include px2rem(width, 30);
+                    @include px2rem(height, 30);
                   }
                 }
                 .icon-entry {
-                  font-size: 0.3rem;
+                  font-size: 0.28rem;
                   float: right;
                   margin-right: 0.2rem;
+                  color: #999;
                 }
               }
             }
