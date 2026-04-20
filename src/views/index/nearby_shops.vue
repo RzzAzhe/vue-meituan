@@ -42,39 +42,42 @@
         v-for="(item) in shopLists"
         :to="{path:'store',query:{id:item.id}}"
         :key="item.id"
-        tag="section">
-        <div class="img-show">
-          <img :src="item.pic_url">
-        </div>
-        <div class="detail">
-          <h4>{{item.name}}</h4>
-          <div class="shops-message">
-            <v-star :score="item.wm_poi_score"></v-star>
-            <span class="sell-num">{{item.month_sales_tip}}</span>
-            <div class="delivery-info">
-              <span class="deliver-time">{{item.delivery_time_tip}}/</span>
-              <span class="distance">{{item.distance}}</span>
+        v-slot="{ navigate }"
+        custom>
+        <section @click="navigate">
+          <div class="img-show">
+            <img :src="item.pic_url">
+          </div>
+          <div class="detail">
+            <h4>{{item.name}}</h4>
+            <div class="shops-message">
+              <v-star :score="item.wm_poi_score"></v-star>
+              <span class="sell-num">{{item.month_sales_tip}}</span>
+              <div class="delivery-info">
+                <span class="deliver-time">{{item.delivery_time_tip}}/</span>
+                <span class="distance">{{item.distance}}</span>
+              </div>
+            </div>
+            <div class="price-message">
+              <span>{{item.min_price_tip}} | </span>
+              <span>{{item.shipping_fee_tip}} | </span>
+              <span>{{item.average_price_tip}}</span>
+            </div>
+            <div class="active-message">
+              <ul>
+                <li v-for="(discount,index) in item.discounts2.slice(0, 1)" :key="index">
+                  <div class="discount-left">
+                    <img :src="discount.icon_url" class="icon">
+                    <span class="info">{{discount.info}}</span>
+                  </div>
+                  <router-link to="/shops" v-if="index === 0">
+                    <i class="iconfont icon-entry">&#xe645;</i>
+                  </router-link>
+                </li>
+              </ul>
             </div>
           </div>
-          <div class="price-message">
-            <span>{{item.min_price_tip}} | </span>
-            <span>{{item.shipping_fee_tip}} | </span>
-            <span>{{item.average_price_tip}}</span>
-          </div>
-          <div class="active-message">
-            <ul>
-              <li v-for="(discount,index) in item.discounts2.slice(0, 1)" :key="index">
-                <div class="discount-left">
-                  <img :src="discount.icon_url" class="icon">
-                  <span class="info">{{discount.info}}</span>
-                </div>
-                <router-link to="/shops" v-if="index === 0">
-                  <i class="iconfont icon-entry">&#xe645;</i>
-                </router-link>
-              </li>
-            </ul>
-          </div>
-        </div>
+        </section>
       </router-link>
     </article>
 

@@ -8,11 +8,15 @@
         <router-link
           v-for="(item,index) in searchList"
           :to="{path:'store',query:{id:item.id}}"
-          :key="index" tag="li">
-          <span class="avatar"><img :src="item.pic_url"></span>
-          <span class="name" v-html="high_light(item.name)"></span>
-          <span class="delivery-time">{{item.delivery_time_tip}}送达</span>
-          <span class="icon"><i class="iconfont">&#xe63f;</i></span>
+          :key="index"
+          v-slot="{ navigate }"
+          custom>
+          <li @click="navigate">
+            <span class="avatar"><img :src="item.pic_url"></span>
+            <span class="name" v-html="high_light(item.name)"></span>
+            <span class="delivery-time">{{item.delivery_time_tip}}送达</span>
+            <span class="icon"><i class="iconfont">&#xe63f;</i></span>
+          </li>
         </router-link>
       </ul>
     </div>

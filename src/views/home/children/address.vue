@@ -20,9 +20,11 @@
         </li>
       </ul>
     </div>
-    <router-link tag="div" class="add" :to="{path:'/add_address'}">
-      <i class="iconfont icon">&#xe606;</i>
-      <span>新增收获地址</span>
+    <router-link :to="{path:'/add_address'}" v-slot="{ navigate }" custom>
+      <div @click="navigate" class="add">
+        <i class="iconfont icon">&#xe606;</i>
+        <span>新增收获地址</span>
+      </div>
     </router-link>
     <router-view></router-view>
   </div>

@@ -1,38 +1,40 @@
 <template>
-  <div class="fixed-info" v-if="show">
-    <div class="info-header">
-      <span class="title">页面信息</span>
-      <span class="close-btn" @click="show = false">×</span>
+  <div class="fixed-info-wrapper">
+    <div class="fixed-info" v-if="show" :class="{ minimized: isMinimized }">
+      <div class="info-header">
+        <span class="title">页面信息</span>
+        <span class="close-btn" @click="show = false">×</span>
+      </div>
+      <div class="info-content" v-if="!isMinimized">
+        <div class="info-item">
+          <span class="label">当前页面:</span>
+          <span class="value">{{ currentPage }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">路由路径:</span>
+          <span class="value">{{ routePath }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">当前时间:</span>
+          <span class="value">{{ currentTime }}</span>
+        </div>
+        <div class="info-item" v-if="restaurantName">
+          <span class="label">{{ restaurantLabel }}:</span>
+          <span class="value">{{ restaurantName }}</span>
+        </div>
+        <div class="info-item" v-if="cartInfo">
+          <span class="label">购物车:</span>
+          <span class="value">{{ cartInfo }}</span>
+        </div>
+      </div>
+      <div class="toggle-btn" @click="toggleMinimize">
+        {{ isMinimized ? '展开' : '收起' }}
+      </div>
     </div>
-    <div class="info-content">
-      <div class="info-item">
-        <span class="label">当前页面:</span>
-        <span class="value">{{ currentPage }}</span>
-      </div>
-      <div class="info-item">
-        <span class="label">路由路径:</span>
-        <span class="value">{{ routePath }}</span>
-      </div>
-      <div class="info-item">
-        <span class="label">当前时间:</span>
-        <span class="value">{{ currentTime }}</span>
-      </div>
-      <div class="info-item" v-if="restaurantName">
-        <span class="label">商家名称:</span>
-        <span class="value">{{ restaurantName }}</span>
-      </div>
-      <div class="info-item" v-if="cartInfo">
-        <span class="label">购物车:</span>
-        <span class="value">{{ cartInfo }}</span>
-      </div>
+    <div class="float-toggle" v-if="!show" @click="show = true">
+      <i class="iconfont">&#xe62e;</i>
+      <span>信息</span>
     </div>
-    <div class="toggle-btn" @click="toggleMinimize">
-      {{ isMinimized ? '展开' : '收起' }}
-    </div>
-  </div>
-  <div class="float-toggle" v-if="!show" @click="show = true">
-    <i class="iconfont">&#xe62e;</i>
-    <span>信息</span>
   </div>
 </template>
 
@@ -66,15 +68,44 @@
       routePath() {
         return this.$route.fullPath;
       },
+      restaurantLabel() {
+        if (this.poi_info.name) {
+          return '当前商家';
+        }
+        const cartRestaurants = this.cartRestaurantNames;
+        if (cartRestaurants.length > 0) {
+          return '购物车商家';
+        }
+        return '商家';
+      },
       restaurantName() {
-        return this.poi_info.name || '';
+        if (this.poi_info.name) {
+          return this.poi_info.name;
+        }
+        const cartRestaurants = this.cartRestaurantNames;
+        if (cartRestaurants.length > 0) {
+          if (cartRestaurants.length === 1) {
+            return cartRestaurants[0];
+          }
+          return `${cartRestaurants[0]} 等${cartRestaurants.length}家`;
+        }
+        return '';
+      },
+      cartRestaurantNames() {
+        const names = [];
+        Object.values(this.cartList).forEach(value => {
+          if (value.restaurant_name && !names.includes(value.restaurant_name)) {
+            names.push(value.restaurant_name);
+          }
+        });
+        return names;
       },
       cartInfo() {
         let totalNum = 0;
         let totalPrice = 0;
         Object.values(this.cartList).forEach(value => {
           totalNum += value.totalNum || 0;
-          totalPrice += value.totalPrice || 0;
+          totalPrice += parseFloat(value.totalPrice) || 0;
         });
         if (totalNum > 0) {
           return `${totalNum}件商品，共¥${totalPrice.toFixed(2)}`;
@@ -114,6 +145,11 @@
 
 <style rel="stylesheet/scss" lang="scss" scoped>
   @import "../style/mixin.scss";
+
+  .fixed-info-wrapper {
+    position: relative;
+    z-index: 9999;
+  }
 
   .fixed-info {
     position: fixed;

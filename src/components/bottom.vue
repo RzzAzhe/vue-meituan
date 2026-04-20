@@ -2,35 +2,43 @@
 <template>
   <div id="bottom">
     <ul>
-      <router-link to="/index" tag="li">
-        <div class="index">
-          <img src="../assets/index-active.png" v-if="active ==='index'">
-          <img src="../assets/index.png" v-else>
-        </div>
-        <span>首页</span>
+      <router-link to="/index" v-slot="{ navigate, isActive }" custom>
+        <li @click="navigate" :class="{ 'nav-item': true, active: isActive || active === 'index' }">
+          <div class="index">
+            <img src="../assets/index-active.png" v-if="active ==='index'">
+            <img src="../assets/index.png" v-else>
+          </div>
+          <span>首页</span>
+        </li>
       </router-link>
 
-      <router-link to="/featured" tag="li">
-        <div class="featured">
-          <span class="icon-text" :class="{active: active === 'featured'}">★</span>
-        </div>
-        <span>精选商家</span>
+      <router-link to="/featured" v-slot="{ navigate, isActive }" custom>
+        <li @click="navigate" :class="{ 'nav-item': true, active: isActive || active === 'featured' }">
+          <div class="featured">
+            <span class="icon-text" :class="{active: active === 'featured'}">★</span>
+          </div>
+          <span>精选商家</span>
+        </li>
       </router-link>
 
-      <router-link to="/order" tag="li">
-        <div class="order">
-          <img src="../assets/order-active.png" v-if="active ==='order'">
-          <img src="../assets/order.png" v-else>
-        </div>
-        <span>订单</span>
+      <router-link to="/order" v-slot="{ navigate, isActive }" custom>
+        <li @click="navigate" :class="{ 'nav-item': true, active: isActive || active === 'order' }">
+          <div class="order">
+            <img src="../assets/order-active.png" v-if="active ==='order'">
+            <img src="../assets/order.png" v-else>
+          </div>
+          <span>订单</span>
+        </li>
       </router-link>
 
-      <router-link to="/home" tag="li">
-        <div class="home">
-          <img src="../assets/home-active.png" v-if="active ==='home'">
-          <img src="../assets/home.png" v-else>
-        </div>
-        <span>我的</span>
+      <router-link to="/home" v-slot="{ navigate, isActive }" custom>
+        <li @click="navigate" :class="{ 'nav-item': true, active: isActive || active === 'home' }">
+          <div class="home">
+            <img src="../assets/home-active.png" v-if="active ==='home'">
+            <img src="../assets/home.png" v-else>
+          </div>
+          <span>我的</span>
+        </li>
       </router-link>
 
     </ul>
