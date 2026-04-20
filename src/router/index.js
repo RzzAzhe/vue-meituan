@@ -12,7 +12,7 @@ export default new Router({
     {
       path: '/index',
       name: '首页',
-      component: r => require.ensure([], () => r(require('@/views/index/index')), 'Index'),
+      component: r => require.ensure([], () => r(require('@/views/Index/Index')), 'Index'),
       meta: {keepAlive: true},
     },
     {
@@ -31,6 +31,11 @@ export default new Router({
           component: r => require.ensure([], () => r(require('@/views/order/comment'), 'MakeComment'))
         }
       ]
+    },
+    {
+      path: '/featured',
+      name: '精选商家',
+      component: r => require.ensure([], () => r(require('@/views/featured/featured')), 'Featured')
     },
     {
       path: '/search',

@@ -11,6 +11,7 @@ import Star from '@/components/star'
 import AlertTip from '@/components/alertTip'
 import Loading from '@/components/loading'
 import FastClick from 'fastclick'
+import {initDefaultUsers} from '@/utils/localUser'
 
 //全局注册组件
 Vue.component('v-head', Head);
@@ -27,6 +28,7 @@ if ('addEventListener' in document) {
   }, false);
 }
 
+initDefaultUsers();
 
 /* eslint-disable no-new */
 new Vue({

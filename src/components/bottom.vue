@@ -10,6 +10,13 @@
         <span>首页</span>
       </router-link>
 
+      <router-link to="/featured" tag="li">
+        <div class="featured">
+          <span class="icon-text" :class="{active: active === 'featured'}">★</span>
+        </div>
+        <span>精选商家</span>
+      </router-link>
+
       <router-link to="/order" tag="li">
         <div class="order">
           <img src="../assets/order-active.png" v-if="active ==='order'">
@@ -38,20 +45,28 @@
       }
     },
     mounted() {
-      this.active = this.$route.path.slice(1);
+      const path = this.$route.path.slice(1);
+      this.active = path.split('/')[0];
+    },
+    watch: {
+      '$route'(to) {
+        const path = to.path.slice(1);
+        this.active = path.split('/')[0];
+      }
     }
   }
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
   @import "../style/mixin.scss";
+  @import "../style/common.scss";
 
   #bottom {
     width: 100%;
     position: fixed;
     bottom: 0;
     left: 0;
-    z-index: 999; //保证底部在商家列表上层 当点击综合排序时  不会被遮罩挡住
+    z-index: 999;
     span {
       font-size: 0.3rem;
     }
@@ -64,11 +79,23 @@
         align-items: center;
         flex: 1;
         line-height: 0.75;
-        .index, .home, .order {
+        .index, .home, .order, .featured {
           @include px2rem(width, 60);
+          @include px2rem(height, 60);
           margin: 0.1rem auto;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           img {
             width: 100%;
+            height: 100%;
+          }
+          .icon-text {
+            font-size: 0.5rem;
+            color: #999;
+            &.active {
+              color: $mtYellow;
+            }
           }
         }
         span {

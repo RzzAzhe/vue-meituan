@@ -35,15 +35,15 @@
 </template>
 
 <script>
-  import {login} from '@/api/user'
+  import {loginUser, setCurrentUser} from '@/utils/localUser'
   import {setInfo} from '@/utils/auth'
 
   export default {
     data() {
       return {
-        username: null,       //用户名
-        password: null,       //密码
-        passwordVisible: false, //显示密码
+        username: null,
+        password: null,
+        passwordVisible: false,
         alertText: '',
         showTip: false
       }
@@ -62,15 +62,21 @@
           this.showTip = true;
           return;
         }
-        login({username: this.username, password: this.password}).then((response) => {
-          if (response.data.status === 200) {
-            setInfo(this.username);
+        
+        const result = loginUser(this.username, this.password);
+        
+        if (result.success) {
+          setInfo(this.username);
+          setCurrentUser(result.user);
+          this.alertText = result.message;
+          this.showTip = true;
+          setTimeout(() => {
             this.$router.go(-1);
-          } else {
-            this.alertText = response.data.message;
-            this.showTip = true;
-          }
-        });
+          }, 1000);
+        } else {
+          this.alertText = result.message;
+          this.showTip = true;
+        }
       }
     }
   }
