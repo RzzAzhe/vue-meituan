@@ -50,10 +50,8 @@
 </template>
 
 <script>
-  import {userInfo, changeAvatar} from '@/api/user'
+  import {getCurrentUser, updateUserAvatar} from '@/utils/localUser'
   import {getInfo} from '@/utils/auth'
-  import {uploadToken, upload} from '@/api/upload'
-  import config from '@/config'
 
   export default {
     data() {
@@ -136,25 +134,23 @@
       fileUpload(event) {
         this.loading = true;
         let file = event.target.files[0];
-        if (file.size > 1024 * 1024 * 3) {    //只能传2M以内照片
+        if (file.size > 1024 * 1024 * 3) {
           this.alertText = '上传失败，只能传2M以内图片'
           this.showTip = true;
+          this.loading = false;
         } else {
-          uploadToken().then((response) => {
-            if (response.data.status === 200) {
-              let data = {token: response.data.uptoken, file}
-              upload(data).then((upResponse) => {
-                let pic_url = config.domain + upResponse.data.key
-                this.avatar = pic_url;
-                this.loading = false;
-                changeAvatar({pic_url}).then(() => {
-                })     //更新到数据库
-              })
-            } else {
-              this.alertText = response.data.message
-              this.showTip = true;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const pic_url = e.target.result;
+            this.avatar = pic_url;
+            this.loading = false;
+            if (this.username) {
+              updateUserAvatar(this.username, pic_url);
             }
-          })
+            this.alertText = '头像更新成功';
+            this.showTip = true;
+          };
+          reader.readAsDataURL(file);
         }
       },
       routerChange(url) {
@@ -168,9 +164,10 @@
     mounted() {
       this.username = getInfo();
       if (this.username) {
-        userInfo().then((response) => {
-          this.avatar = response.data.data.avatar;
-        })
+        const currentUser = getCurrentUser();
+        if (currentUser && currentUser.avatar) {
+          this.avatar = currentUser.avatar;
+        }
       }
     }
   }
