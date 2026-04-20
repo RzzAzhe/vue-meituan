@@ -5,7 +5,9 @@
     <section class="tip">
       <h3>{{orderStatus}}</h3>
       <h4>{{statusDesc}}</h4>
-      <router-link class="buy-again" :to="{path:'/store',query:{id:restaurantInfo.id}}" tag="span">再来一单</router-link>
+      <router-link class="buy-again" :to="{path:'/store',query:{id:restaurantInfo.id}}" v-slot="{ navigate }" custom>
+        <span @click="navigate">再来一单</span>
+      </router-link>
     </section>
     <section class="foods-info-container">
       <div class="title">
