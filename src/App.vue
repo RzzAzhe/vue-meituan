@@ -4,12 +4,18 @@
             <router-view v-if="$route.meta.keepAlive"></router-view>
         </keep-alive>
         <router-view v-if="!$route.meta.keepAlive"></router-view>
+        <fixed-info></fixed-info>
     </div>
 </template>
 
 <script>
+  import fixedInfo from './components/fixedInfo.vue'
+
   export default {
     name: 'app',
+    components: {
+      'fixed-info': fixedInfo
+    },
     mounted() {
       // 获取购物车信息 因为加购物车可以不用登录 所以用localStorage保存着 页面加载时更新到vuex中
       let cartList = JSON.parse(localStorage.getItem('cartList'))

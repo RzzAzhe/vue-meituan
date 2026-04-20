@@ -24,16 +24,12 @@
       </div>
       <nearby-shops :scrollWrapper="scrollWrapper" v-if="locationReady"></nearby-shops>
     </div>
-    <!--小购物车-->
-    <little-cart>
-    </little-cart>
     <!--主页底部-->
     <v-bottom></v-bottom>
   </div>
 </template>
 
 <script>
-  import littleCart from '../../components/littleCart.vue'
   import nearbyShops from './nearby_shops.vue'
   import vNav from './nav.vue'
   import {mapGetters} from 'vuex'
@@ -63,8 +59,7 @@
     },
     components: {
       'nearby-shops': nearbyShops,
-      'v-nav': vNav,
-      'little-cart': littleCart
+      'v-nav': vNav
     }
   }
 </script>
@@ -74,11 +69,25 @@
   .index {
     height: 100%;
     overflow: hidden;
+    background: #f5f5f5;
   }
   .main-container {
     padding-bottom: 1rem;
+    /*美团风格顶部背景装饰*/
+    &::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      @include px2rem(height, 200);
+      background: linear-gradient(135deg, #ffd161 0%, #ffc300 50%, #ffb300 100%);
+      z-index: 0;
+    }
     .guide-container {
       display: flex;
+      position: relative;
+      z-index: 1;
       .location, .search {
         display: flex;
         align-items: center;
@@ -89,7 +98,7 @@
         @include px2rem(width, 250);
         display: flex;
         margin: 0 0.2rem;
-        background: rgb(166, 166, 166);
+        background: rgba(255, 255, 255, 0.2);
         .iconfont {
           color: #fff;
           font-size: 0.35rem;
@@ -112,20 +121,23 @@
       }
       .search {
         flex: 1;
-        background: rgb(237, 237, 237);
+        background: #fff;
         margin-right: 0.2rem;
         display: flex;
         align-items: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         .iconfont {
           display: inline-block;
           padding-left: 10px;
           padding-top: 2px;
           font-size: 0.4rem;
+          color: #999;
         }
         span {
           font-size: 0.35rem;
           display: inline-block;
           padding-left: 10px;
+          color: #999;
         }
       }
     }
@@ -133,18 +145,27 @@
     .head {
       text-align: center;
       padding-bottom: 0.1rem;
-      border-bottom: 1px solid $bottomLine;
+      padding-top: 0.2rem;
+      margin-top: 0.2rem;
+      background: #fff;
+      border-radius: 0.15rem 0.15rem 0 0;
+      margin-left: 0.1rem;
+      margin-right: 0.1rem;
+      position: relative;
+      z-index: 1;
       .line {
         vertical-align: middle;
         display: inline-block;
         @include px2rem(width, 70);
         height: 0;
-        border-bottom: 1px solid #000;
+        border-bottom: 1px solid #ddd;
       }
       h2 {
-        font-size: 0.5rem;
+        font-size: 0.4rem;
         display: inline-block;
         margin: 0.2rem;
+        color: #333;
+        font-weight: bold;
       }
     }
   }
