@@ -44,9 +44,13 @@
         :key="item.id"
         v-slot="{ navigate }"
         custom>
-        <section @click="navigate">
+        <section @click="navigate" class="restaurant-card">
           <div class="img-show">
-            <img :src="item.pic_url">
+            <img :src="item.pic_url" :alt="item.name">
+            <div class="score-badge">
+              <span class="star">★</span>
+              <span class="score">{{item.wm_poi_score}}</span>
+            </div>
           </div>
           <div class="detail">
             <h4>{{item.name}}</h4>
@@ -63,16 +67,13 @@
               <span>{{item.shipping_fee_tip}} | </span>
               <span>{{item.average_price_tip}}</span>
             </div>
-            <div class="active-message">
+            <div class="active-message" v-if="item.discounts2 && item.discounts2.length > 0">
               <ul>
-                <li v-for="(discount,index) in item.discounts2.slice(0, 1)" :key="index">
+                <li v-for="(discount,index) in item.discounts2.slice(0, 2)" :key="index">
                   <div class="discount-left">
-                    <img :src="discount.icon_url" class="icon">
+                    <img :src="discount.icon_url" class="icon" v-if="discount.icon_url">
                     <span class="info">{{discount.info}}</span>
                   </div>
-                  <router-link to="/shops" v-if="index === 0">
-                    <i class="iconfont icon-entry">&#xe645;</i>
-                  </router-link>
                 </li>
               </ul>
             </div>
@@ -92,6 +93,7 @@
 <script>
   import BScroll from 'better-scroll'
   import {getRestaurants} from '@/api/restaurant'
+  import {featuredRestaurants} from '@/utils/mockData'
   import {mapGetters} from 'vuex'
 
   export default {
@@ -99,6 +101,7 @@
       return {
         shopLists: [],         //商家列表
         originalShopLists: [], //原始商家列表（用于排序和筛选）
+        useMockData: false,    //是否使用mock数据
         showSort: false,      //显示选择排序列表
         BScrollEvent: null,   //better-scroll实例
         loading: false,       //加载更多
@@ -146,6 +149,18 @@
           }
         })
       },
+      useMockRestaurants() { //使用mock数据
+        this.useMockData = true;
+        this.noMore = true;
+        this.shopLists = [...featuredRestaurants];
+        this.originalShopLists = [...featuredRestaurants];
+        this.$nextTick(() => {
+          if (this.scrollWrapper) {
+            this.BScrollEvent = new BScroll(this.scrollWrapper, {click: true, probeType: 2});
+            this.listenScroll();
+          }
+        });
+      },
       getRestaurants(page, limit, callback) { //获取餐馆列表
         if (this.noMore || this.preventRepeat)
           return;
@@ -157,6 +172,9 @@
           this.preventRepeat = false;
           this.noMore = data.length < this.limit;
           callback(data);
+        }).catch(() => {
+          // API调用失败时使用mock数据
+          this.useMockRestaurants();
         });
       },
       firstFetch() {
@@ -269,7 +287,8 @@
         this.shopLists = [];
         this.firstFetch();
       } else {
-        this.$store.dispatch('location');
+        // 没有定位时直接使用mock数据
+        this.useMockRestaurants();
       }
     },
     watch: {
@@ -419,13 +438,37 @@
           @include px2rem(width, 170);
           @include px2rem(height, 130);
           margin-right: 0.25rem;
+          position: relative;
           border-radius: 0.1rem;
           overflow: hidden;
-          text-align: center;
+          
           img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+          }
+          
+          .score-badge {
+            position: absolute;
+            top: 0.1rem;
+            right: 0.1rem;
+            background: rgba(0,0,0,0.7);
+            padding: 0.05rem 0.15rem;
+            border-radius: 0.2rem;
+            display: flex;
+            align-items: center;
+            
+            .star {
+              color: $mtYellow;
+              font-size: 0.28rem;
+              margin-right: 0.05rem;
+            }
+            
+            .score {
+              color: #fff;
+              font-size: 0.3rem;
+              font-weight: bold;
+            }
           }
         }
         .detail {
